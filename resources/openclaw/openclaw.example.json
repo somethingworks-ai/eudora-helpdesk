@@ -1,0 +1,58 @@
+{
+  "agents": {
+    "defaults": {
+      "workspace": "/home/node/.openclaw/workspace",
+      "model": {
+        "primary": "openai/gpt-5.6-luna"
+      },
+      "sandbox": {
+        "mode": "off"
+      }
+    },
+    "entries": {
+      "alpine": {
+        "name": "Alpine",
+        "workspace": "/home/node/.openclaw/workspace"
+      }
+    }
+  },
+  "plugins": {
+    "openai": {
+      "enabled": true
+    },
+    "mattermost": {
+      "enabled": true
+    },
+    "breezlab-helpdesk": {
+      "enabled": true
+    }
+  },
+  "gateway": {
+    "mode": "local",
+    "port": 18789,
+    "bind": "lan",
+    "http": {
+      "endpoints": {
+        "chatCompletions": {
+          "enabled": true
+        }
+      }
+    }
+  },
+  "mattermost": {
+    "enabled": true,
+    "implicitMentions": {
+      "threadParticipation": false
+    },
+    "dangerouslyAllowNameMatching": true
+  },
+  "bindings": [
+    {
+      "agentId": "alpine",
+      "match": {
+        "channel": "mattermost",
+        "accountId": "*"
+      }
+    }
+  ]
+}

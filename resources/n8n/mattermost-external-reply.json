@@ -1,0 +1,197 @@
+{
+  "name": "[Eudora] Mattermost External Reply",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mattermost-external-reply",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -320
+      ],
+      "id": "8973108f-f196-44a4-88eb-7b700a338d44",
+      "name": "Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body || $json;\n\nconst text = String(body.text || '').trim();\n\nconst match = text.match(\n  /^(HD-\\d{4}-\\d{5})\\s+([\\s\\S]+)$/i\n);\n\nif (!match) {\n  return {\n    json: {\n      valid: false,\n      error:\n        'Usage: /ext HD-2026-00005 Your message',\n      mattermost_token: body.token || '',\n      mattermost_user_id: body.user_id || '',\n      mattermost_user_name: body.user_name || '',\n      mattermost_channel_id: body.channel_id || '',\n      response_url: body.response_url || ''\n    }\n  };\n}\n\nreturn {\n  json: {\n    valid: true,\n    ticket_reference: match[1].toUpperCase(),\n    message: match[2].trim(),\n    mattermost_token: body.token || '',\n    mattermost_user_id: body.user_id || '',\n    mattermost_user_name: body.user_name || '',\n    mattermost_channel_id: body.channel_id || '',\n    external_message_id: body.trigger_id || \"\",\n    response_url: body.response_url || ''\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -320
+      ],
+      "id": "96f6ec05-e7c0-480b-8b28-e883d7bffb7f",
+      "name": "Parse Slash Command"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "46fa65ae-a6ce-4ed7-aa25-d64a2a46c923",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "10d766e0-54ce-4ac5-bb36-90d3f9ee0d01",
+              "leftValue": "={{ $json.mattermost_token }}",
+              "rightValue": "REPLACE_MATTERMOST_SLASH_TOKEN",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        -320
+      ],
+      "id": "918f7c9c-9819-47a9-8e87-1b3f142d9f74",
+      "name": "Valid Slash Command?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"response_type\": \"ephemeral\",\n  \"text\": \"Invalid command or authentication. Use: /ext HD-2026-00005 Your message\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        -224
+      ],
+      "id": "7322c3c1-df48-4953-ad4b-1de727ec13e5",
+      "name": "Reject Slash Command"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{\n  'https://helpdesk.example.com/wp-json/breezlab-helpdesk/v1/tickets/' +\n  encodeURIComponent($json.ticket_reference) +\n  '/replies'\n}}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"message\": \"{{ $json.message }}\",\n  \"reply_source\": \"mattermost\",\n  \"internal_note\": false,\n  \"sender_user\": 3,\n  \"sender_name\": \"={{ $json.mattermost_user_name }}\",\n  \"external_message_id\": \"={{ $json.external_message_id }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -416
+      ],
+      "id": "aeaa9454-1f4f-49c5-8ca9-5032bd83dd44",
+      "name": "Create External Helpdesk Reply",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Helpdesk API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"response_type\": \"in_channel\",\n  \"text\": \"**External reply sent for {{ $('Parse Slash Command').item.json.ticket_reference }}**\\n\\n{{ $('Parse Slash Command').item.json.message }}\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        -416
+      ],
+      "id": "53fb794e-fa5c-42d7-ba60-31966167a211",
+      "name": "Confirm External Reply"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse Slash Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Slash Command": {
+      "main": [
+        [
+          {
+            "node": "Valid Slash Command?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Slash Command?": {
+      "main": [
+        [
+          {
+            "node": "Create External Helpdesk Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Slash Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create External Helpdesk Reply": {
+      "main": [
+        [
+          {
+            "node": "Confirm External Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": []
+}

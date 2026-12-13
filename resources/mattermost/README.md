@@ -1,0 +1,2 @@
+# Mattermost
+Create a bot account, add it to authorised support channels and configure OpenClaw's Mattermost integration. Map project channels in WordPress. Configure an outgoing slash command `/ext` with POST URL `https://n8n.example.com/webhook/mattermost-external-reply`. Copy its generated token into the workflow validation setting using a secure configuration mechanism. Example: `/ext HD-2026-00001 The issue is resolved.` Verify user and channel authorisation separately; the shared slash token alone does not establish individual permissions.

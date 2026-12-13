@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+wp-config.php
+node_modules/
+dist/
+*.log

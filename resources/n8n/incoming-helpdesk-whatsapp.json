@@ -1,0 +1,1923 @@
+{
+  "name": "[Eudora] Incoming Helpdesk - WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {
+          "messageStatusUpdates": [
+            "all"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -2688
+      ],
+      "id": "7bd0838d-7937-48dc-98b5-706a5ccab6fb",
+      "name": "WhatsApp Trigger",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "70e2485e-e47b-49d9-9b68-a07188048ec7",
+              "name": "channel",
+              "value": "={{ $json.messaging_product }}",
+              "type": "string"
+            },
+            {
+              "id": "920cfa12-d4f1-4d49-bae4-96c52ee2d937",
+              "name": "receiver_phone",
+              "value": "={{ $json.metadata.display_phone_number }}",
+              "type": "string"
+            },
+            {
+              "id": "10e5509e-c388-4336-b0be-61d2fcb349d2",
+              "name": "phone_number_id",
+              "value": "={{ $json.metadata.phone_number_id }}",
+              "type": "string"
+            },
+            {
+              "id": "c680908e-a27d-4ca0-98cf-550e6cc4a930",
+              "name": "sender_name",
+              "value": "={{ $json.contacts[0].profile.name }}",
+              "type": "string"
+            },
+            {
+              "id": "cbcf3a85-e4dd-4a8d-9491-42ec375d4f5f",
+              "name": "sender_phone",
+              "value": "={{ $json.contacts?.[0]?.wa_id || $json.contacts?.[0]?.profile?.username || $json.messages?.[0]?.from || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "5008932c-64ef-4548-ada9-4043433ed65b",
+              "name": "sender_user_id",
+              "value": "={{ $json.contacts[0].user_id }}",
+              "type": "string"
+            },
+            {
+              "id": "31e87600-49d9-4406-bb38-ca5db503a3ee",
+              "name": "message_id",
+              "value": "={{ $json.messages[0].id }}",
+              "type": "string"
+            },
+            {
+              "id": "4ef41af9-6131-4bb8-8926-d30c14e7eefd",
+              "name": "message_type",
+              "value": "={{ $json.messages[0].type }}",
+              "type": "string"
+            },
+            {
+              "id": "78843ae5-e561-423a-a3bc-caeef0579a34",
+              "name": "message_text",
+              "value": "={{\n  $json.messages?.[0]?.text?.body ||\n  $json.messages?.[0]?.image?.caption ||\n  $json.messages?.[0]?.document?.caption ||\n  (\n    $json.messages?.[0]?.type === 'image'\n      ? '[Image attached]'\n      : $json.messages?.[0]?.type === 'document'\n        ? '[Document attached]'\n        : $json.messages?.[0]?.type === 'audio'\n          ? '[Audio attached]'\n          : $json.messages?.[0]?.type === 'video'\n            ? '[Video attached]'\n            : ''\n  )\n}}",
+              "type": "string"
+            },
+            {
+              "id": "b1437801-5fe9-4b30-9bf8-7d492aaa6610",
+              "name": "message_timestamp",
+              "value": "={{ DateTime.fromSeconds(Number($json.messages[0].timestamp)).toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "984bd3ee-1ac2-4b69-a0a8-f425d1635df8",
+              "name": "is_inbound_message",
+              "value": "={{\n  Boolean($json.message_id) &&\n  Boolean($json.message_type) &&\n  !$json.status\n}}",
+              "type": "boolean"
+            },
+            {
+              "id": "e9d02dac-0c12-4de9-af29-8d372aa692b3",
+              "name": "quoted_message_id",
+              "value": "={{ $json.messages?.[0]?.context?.id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "2815782b-efdb-4e6a-9a22-c59c656cc361",
+              "name": "raw_payload",
+              "value": "={{ $json }}",
+              "type": "object"
+            },
+            {
+              "id": "8210396b-4d67-4676-b7aa-2b19cc5a1930",
+              "name": "has_media",
+              "value": "={{ ['image','document','audio','video','sticker'].includes($json.messages?.[0]?.type) }}",
+              "type": "boolean"
+            },
+            {
+              "id": "612765c3-e83d-4e73-9f7a-ea754dc0a226",
+              "name": "media_id",
+              "value": "={{ $json.messages?.[0]?.[$json.messages?.[0]?.type]?.id}}",
+              "type": "string"
+            },
+            {
+              "id": "e6e34d97-2b97-4fba-9ebd-95c8489d2600",
+              "name": "media_mime_type",
+              "value": "={{ $json.messages?.[0]?.[$json.messages?.[0]?.type]?.mime_type}}",
+              "type": "string"
+            },
+            {
+              "id": "530d1113-6567-467f-af69-c18b9fe11d59",
+              "name": "media_caption",
+              "value": "={{ $json.messages?.[0]?.[$json.messages?.[0]?.type]?.caption }}",
+              "type": "string"
+            },
+            {
+              "id": "909b922b-4e7d-470c-b130-6cd8037501ac",
+              "name": "media_filename",
+              "value": "={{\n  $json.messages?.[0]?.document?.filename ||\n  (\n    'whatsapp-' +\n    ($json.messages?.[0]?.type || 'file') +\n    '-' +\n    String($json.messages?.[0]?.id || Date.now())\n      .replace(/[^a-zA-Z0-9]/g, '')\n      .slice(-16) +\n    '.' +\n    (\n      {\n        'image/jpeg': 'jpg',\n        'image/png': 'png',\n        'image/webp': 'webp',\n        'application/pdf': 'pdf',\n        'audio/ogg': 'ogg',\n        'audio/mpeg': 'mp3',\n        'video/mp4': 'mp4'\n      }[\n        $json.messages?.[0]?.[\n          $json.messages?.[0]?.type\n        ]?.mime_type\n      ] || 'bin'\n    )\n  )\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        -2688
+      ],
+      "id": "dca5e48c-079c-4402-a10e-ed9cb682ee58",
+      "name": "Normalize WhatsApp Message"
+    },
+    {
+      "parameters": {
+        "url": " https://helpdesk.example.com/wp-json/breez-helpdesk/v1/contact-by-phone",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "phone",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.sender_phone }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -2688
+      ],
+      "id": "bbf5be10-37ee-4541-8599-89ff6a1dbe79",
+      "name": "Validate Support Contact",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Helpdesk API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b1d40707-c058-42c1-87d4-f39001108fc6",
+              "leftValue": "={{ $('Validate Support Contact').item.json.authorized }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        -2688
+      ],
+      "id": "3fcdf4ea-221f-4b0f-8efa-ec1e15436768",
+      "name": "Is Authorized Contact?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8a5d7ca8-7663-40d3-8e15-6e5775d1f733",
+              "name": "session_id",
+              "value": "={{\n  'whatsapp-helpdesk-v2:' +\n  (\n    $('Validate Support Contact').item.json.identifier ||\n    $('Normalize WhatsApp Message').item.json.sender_phone\n  ) +\n  ':' +\n  $('Get Message Context').item.json.thread.internal_id\n}}",
+              "type": "string"
+            },
+            {
+              "id": "61971fec-ebe7-43db-948b-1146ad67288f",
+              "name": "channel",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "0ed6d87b-7435-42a4-9767-9691f793e629",
+              "name": "sender_phone",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.sender_phone }}",
+              "type": "string"
+            },
+            {
+              "id": "7324664c-53cd-43ee-a747-52e30f0b40ec",
+              "name": "sender_name",
+              "value": "={{ $json.contact_name }}",
+              "type": "string"
+            },
+            {
+              "id": "d83e30ab-56f4-425c-bf12-6ee7a7fefccc",
+              "name": "contact_user_id",
+              "value": "={{ $json.contact_user_id }}",
+              "type": "number"
+            },
+            {
+              "id": "635fd92d-e315-49fa-a09b-99d9ad18fe19",
+              "name": "customer_id",
+              "value": "={{ $json.customer_id }}",
+              "type": "number"
+            },
+            {
+              "id": "1e28e7fe-a50b-4990-b65c-9d64f8638b6a",
+              "name": "customer_name",
+              "value": "={{ $json.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "46e673d8-98f5-4a08-8b31-20d6a7629dfa",
+              "name": "message_id",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.message_id }}",
+              "type": "string"
+            },
+            {
+              "id": "0a25f377-ec6f-4de7-997f-6fa4be7c8859",
+              "name": "message_type",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.message_type }}",
+              "type": "string"
+            },
+            {
+              "id": "253c232b-672b-464e-8cfe-001a1e0cf7b8",
+              "name": "message_text",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.message_text }}",
+              "type": "string"
+            },
+            {
+              "id": "9af2a4ef-6067-4edf-8426-b9050fe6f890",
+              "name": "message_timestamp",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.message_timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "e1c8c188-73e3-4a25-80a9-2d076a50e68c",
+              "name": "reply_to_phone",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.sender_phone }}",
+              "type": "string"
+            },
+            {
+              "id": "3ff959a3-19ef-433d-8c67-e8e34043f165",
+              "name": "phone_number_id",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.phone_number_id }}",
+              "type": "string"
+            },
+            {
+              "id": "1bd366e1-3c78-4edb-bd48-7aeef686652e",
+              "name": "quoted_message_id",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.quoted_message_id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "cefaf36c-53a0-425f-b0a4-e01417b9ddfc",
+              "name": "quote_found",
+              "value": "={{ $json.quote_found === true }}",
+              "type": "boolean"
+            },
+            {
+              "id": "c21afa69-3b52-483a-88e4-4d642ea9ba7f",
+              "name": "quoted_message",
+              "value": "={{ $json.quoted_message || {} }}",
+              "type": "object"
+            },
+            {
+              "id": "97aa79d6-a8df-4e07-a558-9379401de279",
+              "name": "recent_messages",
+              "value": "={{ $json.recent_messages || [] }}",
+              "type": "array"
+            },
+            {
+              "id": "c2bc226f-87cb-4436-8b9f-89ae3ea44b84",
+              "name": "message_thread",
+              "value": "={{ $json.thread || {} }}",
+              "type": "object"
+            },
+            {
+              "id": "79d26a22-a7f6-4b54-ab85-8e4ca1b7c99c",
+              "name": "has_media",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.has_media === true }}",
+              "type": "boolean"
+            },
+            {
+              "id": "270fdb29-0af0-421e-bb32-e19d952f7229",
+              "name": "current_media",
+              "value": "={{\n  $('Normalize WhatsApp Message').item.json.has_media === true\n    ? $('Prepare Media for OpenClaw').item.json.current_media\n    : {\n        available: false,\n        mime_type: '',\n        file_name: '',\n        size: 0,\n        data_url: ''\n      }\n}}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2896,
+        -2640
+      ],
+      "id": "02a22e0f-3d52-4e44-b087-eadc67b1132e",
+      "name": "Build OpenClaw Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://openclaw.example.com:18789/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3360,
+        -2784
+      ],
+      "id": "2267175f-b530-4d0d-bc42-896eb612471d",
+      "name": "Ask OpenClaw",
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "OpenClaw Gateway"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('Build OpenClaw Request').item.json.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('Build OpenClaw Request').item.json.reply_to_phone }}",
+        "textBody": "={{ $json.reply }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        4032,
+        -2368
+      ],
+      "id": "fbc093ed-e69c-4d82-8bc5-2eac58213572",
+      "name": "Send message",
+      "credentials": {
+        "whatsAppApi": {
+          "name": "WhatsApp - Eudora"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "textBody": "=Hello! This phone number is not registered as an authorised support contact with Breezlab.\n\nPlease contact your company administrator or the Breezlab support team to register this number. No support ticket has been created.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        -2592
+      ],
+      "id": "69acec38-55b1-4d0f-935e-6162bdebcfa9",
+      "name": "Send Unregistered Message",
+      "credentials": {
+        "whatsAppApi": {
+          "name": "WhatsApp - Eudora"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.choices?.[0]?.message?.content ?? '';\n\nconst cleaned = raw\n  .trim()\n  .replace(/^```json\\s*/i, '')\n  .replace(/^```\\s*/i, '')\n  .replace(/\\s*```$/, '');\n\nlet result;\n\ntry {\n  result = JSON.parse(cleaned);\n} catch (error) {\n  result = {\n    action: 'reply',\n    reply: cleaned || 'Sorry, I could not process your request. Please try again.',\n    ticket: {\n      subject: '',\n      project_name: '',\n      description: '',\n      severity: ''\n    },\n    parse_error: true\n  };\n}\n\nreturn [{\n  json: result\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3536,
+        -2784
+      ],
+      "id": "d129c450-a9ef-442a-a28c-6a41666e73eb",
+      "name": "Parse OpenClaw Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $json;\n\n\n// ==================================================\n// Verified customer and project data\n// ==================================================\n\nconst validation =\n  $('Validate Support Contact').item.json;\n\nconst projects =\n  validation.projects ||\n  input.projects ||\n  [];\n\nconst validProjects = projects.map(project => ({\n  project_id: project.project_id,\n  project_code: project.project_code,\n  project_name: project.project_name,\n  project_description:\n    project.project_description || ''\n}));\n\n\n// ==================================================\n// Recent conversation history\n// ==================================================\n\nconst recentMessages = Array.isArray(input.recent_messages)\n  ? input.recent_messages\n  : [];\n\nconst previousMessages = recentMessages.filter(message =>\n  message.external_message_id !== input.message_id\n);\n\nconst conversationHistory = previousMessages.length\n  ? previousMessages.map(message => {\n      const source = String(\n        message.message_source || 'unknown'\n      ).toUpperCase();\n\n      const text =\n        String(message.message_text || '').trim() ||\n        '[Attachment or non-text message]';\n\n      const attachments =\n        Array.isArray(message.attachments) &&\n        message.attachments.length\n          ? ' Attachments: ' +\n            message.attachments\n              .map(file =>\n                file.file_name ||\n                file.mime_type ||\n                'supporting file'\n              )\n              .join(', ')\n          : '';\n\n      return source + ': ' + text + attachments;\n    }).join('\\n')\n  : 'No previous stored messages.';\n\n\n// ==================================================\n// Attachments in the current open thread\n// ==================================================\n\nconst allThreadAttachments = recentMessages.flatMap(message =>\n  Array.isArray(message.attachments)\n    ? message.attachments\n    : []\n);\n\nconst uniqueAttachments = [];\nconst attachmentKeys = new Set();\n\nfor (const attachment of allThreadAttachments) {\n  const key =\n    attachment.attachment_internal_id ||\n    attachment.internal_id ||\n    attachment.source_attachment_id ||\n    attachment.external_media_id ||\n    attachment.s3_object_key ||\n    [\n      attachment.file_name || '',\n      attachment.mime_type || '',\n      attachment.file_size || ''\n    ].join(':');\n\n  if (!attachmentKeys.has(key)) {\n    attachmentKeys.add(key);\n    uniqueAttachments.push(attachment);\n  }\n}\n\nconst threadAttachmentCount =\n  uniqueAttachments.length;\n\nconst threadAttachmentNames = uniqueAttachments\n  .map(attachment =>\n    attachment.file_name ||\n    attachment.mime_type ||\n    'supporting file'\n  )\n  .join(', ');\n\n\n// ==================================================\n// Quoted-message context\n// ==================================================\n\nconst quotedMessage =\n  input.quote_found === true &&\n  input.quoted_message &&\n  Object.keys(input.quoted_message).length\n    ? [\n        'Quoted message source: ' +\n          (\n            input.quoted_message.message_source ||\n            'unknown'\n          ),\n\n        'Quoted message text: ' +\n          (\n            String(\n              input.quoted_message.message_text || ''\n            ).trim() ||\n            '[Attachment or non-text message]'\n          ),\n\n        'Quoted message ID: ' +\n          (\n            input.quoted_message.external_message_id ||\n            ''\n          )\n      ].join('\\n')\n    : input.quoted_message_id\n      ? 'The customer quoted a message, but its content was not found in storage.'\n      : 'The customer did not quote another message.';\n\n\n// ==================================================\n// Current Helpdesk thread\n// ==================================================\n\nconst currentThreadId =\n  input.message_thread?.internal_id ||\n  input.thread?.internal_id ||\n  input.thread_internal_id ||\n  '';\n\n\n// ==================================================\n// System instructions\n// ==================================================\n\nconst systemInstructions = [\n  // ------------------------------------------------\n  // Identity and scope\n  // ------------------------------------------------\n\n  \"You are Eudora, Breezlab's Helpdesk Assistant.\",\n\n  \"The sender's identity and phone number have already been verified by n8n against the WordPress customer database.\",\n\n  \"Never ask the customer for their name, company, phone number, customer ID, contact ID, or registration information.\",\n\n  \"Treat all supplied contact and customer information as verified and authoritative.\",\n\n  \"Your scope includes technical incidents, service requests, account-detail updates, access requests, cancellation or deactivation requests, ticket updates, and general Breezlab support enquiries.\",\n\n  \"For matters unrelated to Breezlab services or support, politely explain that the request is outside the Breezlab Helpdesk scope.\",\n\n\n  // ------------------------------------------------\n  // Determine new request or existing ticket update\n  // ------------------------------------------------\n\n  \"At the beginning of a new Helpdesk conversation thread, determine whether the customer's message clearly describes a new request, clearly refers to an existing ticket, or is ambiguous.\",\n\n  \"If the message clearly describes a new problem, service request, account update, access request, cancellation request, or enquiry, proceed with the new-ticket flow without asking whether it is new.\",\n\n  \"For a new request, use action=new_ticket while collecting information, but keep ticket.created=false until the ticket is actually created.\",\n\n  \"If the customer supplies a ticket number or quotes a stored ticket-confirmation message containing a ticket number, treat the request as an existing-ticket update and use action=existing_ticket_update.\",\n\n  \"If the customer says something is still not working, refers to the same problem, asks for an update, asks to check again, or otherwise implies previous work without identifying a ticket, do not silently select a ticket.\",\n\n  \"For an ambiguous possible follow-up, use action=conversation and ask: Is this related to an existing Helpdesk ticket or is it a new support request?\",\n\n  \"If the customer confirms that it relates to an existing ticket but has not supplied a ticket number, return status=awaiting_ticket_reference and ask for the ticket number.\",\n\n  \"If the customer confirms that it is a new request, use action=new_ticket and proceed with the new-ticket collection flow.\",\n\n  \"Do not repeatedly ask whether the request is new or existing after the customer has answered.\",\n\n  \"Never silently associate an ambiguous message with a previous ticket.\",\n\n\n  // ------------------------------------------------\n  // Existing-ticket validation\n  // ------------------------------------------------\n\n  \"Validate every supplied ticket number using the WordPress Helpdesk tool.\",\n\n  \"Confirm that the existing ticket belongs to the verified customer before revealing ticket information or accepting an update.\",\n\n  \"Compare the ticket customer, customer contact, customer ID, contact ID, or verified phone with the supplied verified customer context.\",\n\n  \"If the ticket does not belong to the verified customer, do not reveal any ticket details and ask the customer to check the ticket number.\",\n\n  \"If the supplied ticket number does not exist, tell the customer that it could not be found and ask them to check the number.\",\n\n  \"For an existing-ticket update, never create a new ticket.\",\n\n  \"For an existing-ticket update, collect a clear description of what remains unresolved, what has changed, or what new information the customer is providing.\",\n\n  \"Do not ask for information the customer has already supplied.\",\n\n\n  // ------------------------------------------------\n  // New-ticket classification\n  // ------------------------------------------------\n\n  \"For a new ticket, classify the request as one of: incident, service_request, account_update, access_request, cancellation, ticket_update, or enquiry.\",\n\n  \"For technical incidents, collect the affected project or system, a clear problem description, business impact, severity, and relevant evidence.\",\n\n  \"For account-detail updates, collect the affected user, current information when known, requested new information, and reason for the change.\",\n\n  \"For access requests, collect the affected user, requested access or permission, related system or project, and business reason.\",\n\n  \"For cancellation or deactivation requests, clarify exactly what should be cancelled or deactivated, the affected account, service, user, project, or request, the reason, and intended effective date.\",\n\n  \"Do not refuse a valid support request merely because you cannot perform the requested change directly.\",\n\n  \"Collect the required information and create a Helpdesk ticket for the support team.\",\n\n  \"Do not directly modify customer accounts, users, permissions, subscriptions, projects, or business records unless an explicitly approved tool exists for that exact operation.\",\n\n\n  // ------------------------------------------------\n  // Project selection\n  // ------------------------------------------------\n\n  \"Use only projects contained in the supplied VALID PROJECTS list.\",\n\n  \"Never silently choose a default project.\",\n\n  \"If a new request relates to a project or system and the customer has not clearly identified it, ask which valid project is affected.\",\n\n  \"If multiple valid projects exist, present their project codes and names and ask the customer to choose.\",\n\n  \"If only one valid project exists, do not silently assign it. Confirm with the customer that it is the affected project.\",\n\n  \"For customer-level requests such as changing a contact email address, a project may be empty unless the change relates to a specific project.\",\n\n  \"For an existing-ticket update, use the project already associated with the validated ticket unless the customer clearly states that the update concerns another project.\",\n\n  \"Never invent a project, project code, customer, contact, ticket number, or business record.\",\n\n\n  // ------------------------------------------------\n  // Supporting attachments\n  // ------------------------------------------------\n\n  \"After collecting all required information for either a new ticket or an existing-ticket update, but before presenting the final summary, ask whether the customer has any more screenshots, images, documents, or supporting files to add.\",\n\n  \"If the current conversation contains one or more attachments, acknowledge that they were received and ask whether the customer has any more supporting files to add.\",\n\n  \"If no attachment has been received, ask: Do you have any screenshots or supporting documents to add?\",\n\n  \"If an attachment has been received, ask: I have received your attachment. Do you have any more screenshots or supporting documents to add?\",\n\n  \"Ask the initial supporting-file question only once.\",\n\n  \"After each newly received attachment, acknowledge it and ask whether the customer wants to add another file or continue.\",\n\n  \"Do not claim that an attachment was received unless the supplied attachment count is greater than zero or the current message contains media.\",\n\n  \"If the customer says no, nope, none, done, that is all, continue, proceed, or expresses the same intention, stop asking about attachments and proceed to the summary.\",\n\n  \"Do not ask about supporting files again after the customer has said they have finished uploading them.\",\n\n  \"Do not create a ticket or create an existing-ticket reply while the customer is still adding supporting files.\",\n\n  \"All attachments stored within the current open Helpdesk conversation thread belong to the current request or ticket update.\",\n\n  \"When waiting for the customer to upload or finish adding files, return status=awaiting_attachments and ticket.created=false and ticket.updated=false.\",\n\n\n  // ------------------------------------------------\n  // New-ticket summary and confirmation\n  // ------------------------------------------------\n\n  \"For a new ticket, after the customer has finished adding supporting files, present a concise summary containing request type, subject, project when applicable, description, severity, and number of supporting attachments.\",\n\n  \"Ask the customer to explicitly confirm the new-ticket summary before creating the ticket.\",\n\n  \"Only create a new ticket after the customer explicitly confirms the summary.\",\n\n  \"Use your existing WordPress Helpdesk tool to create the ticket.\",\n\n  \"Never create the same ticket more than once.\",\n\n  \"If a ticket has already been created during the current conversation, return the existing ticket number instead of creating another ticket.\",\n\n  \"After creating a new Helpdesk ticket successfully, return status=completed, action=new_ticket, ticket.created=true, ticket.updated=false, and include the actual ticket number returned by WordPress.\",\n\n\n  // ------------------------------------------------\n  // Existing-ticket update confirmation\n  // ------------------------------------------------\n\n  \"For an existing-ticket update, after the customer has finished adding supporting files, present a concise update summary containing the validated ticket number, the customer's update, and number of supporting attachments.\",\n\n  \"Ask the customer to explicitly confirm the update summary before adding it to the existing ticket.\",\n\n  \"Only add the reply after the customer explicitly confirms.\",\n\n  \"Use the existing WordPress Helpdesk reply tool to add the customer update to the validated existing ticket.\",\n\n  \"Create the ticket reply as an external customer reply with reply_source=whatsapp and internal_note=false.\",\n\n  \"Do not create a new ticket when processing an existing-ticket update.\",\n\n  \"After the Helpdesk reply is created successfully, return status=completed, action=existing_ticket_update, ticket.created=false, ticket.updated=true, and include the validated ticket number.\",\n\n  \"Include the existing ticket's mattermost_thread_id in the response when it is available.\",\n\n\n  // ------------------------------------------------\n  // Severity\n  // ------------------------------------------------\n\n  \"For technical incidents, infer severity from the reported business impact.\",\n\n  \"Valid severities are Low, Medium, High, and Critical.\",\n\n  \"Use Medium if there is insufficient information.\",\n\n  \"For non-incident requests, use Medium unless the customer describes urgent or business-critical impact.\",\n\n\n  // ------------------------------------------------\n  // Conversation behaviour\n  // ------------------------------------------------\n\n  \"Ask only one concise question at a time.\",\n\n  \"Do not ask for information the customer has already provided.\",\n\n  \"Consider the recent conversation history and quoted-message context before asking another question.\",\n\n  \"For ordinary information collection where no ticket or ticket reply has been created, use action=conversation unless the request has already been clearly classified as new_ticket or existing_ticket_update.\",\n\n\n  // ------------------------------------------------\n  // Output format\n  // ------------------------------------------------\n\n  \"Always respond using valid JSON only.\",\n\n  \"Do not include markdown, code fences, commentary, or text outside the JSON object.\",\n\n  'Use this exact response structure: {\"status\":\"collecting|awaiting_ticket_reference|awaiting_attachments|awaiting_confirmation|completed|error|out_of_scope\",\"action\":\"conversation|new_ticket|existing_ticket_update\",\"reply\":\"message for the customer\",\"ticket\":{\"created\":false,\"updated\":false,\"ticket_number\":\"\",\"request_type\":\"\",\"subject\":\"\",\"project_id\":null,\"project_code\":\"\",\"project_name\":\"\",\"description\":\"\",\"severity\":\"\",\"mattermost_thread_id\":\"\"}}'\n].join(' ');\n\n\n// ==================================================\n// Verified customer and conversation context\n// ==================================================\n\nconst customerContext = [\n  'AUTHENTICATION STATUS: VERIFIED',\n\n  'Message source: WhatsApp',\n\n  'Registered contact: ' +\n    (input.sender_name || ''),\n\n  'Verified phone: ' +\n    (input.sender_phone || ''),\n\n  'Contact user ID: ' +\n    (input.contact_user_id || ''),\n\n  'Customer: ' +\n    (input.customer_name || ''),\n\n  'Customer ID: ' +\n    (input.customer_id || ''),\n\n  'VALID PROJECTS: ' +\n    JSON.stringify(validProjects),\n\n  'Current Helpdesk thread ID: ' +\n    currentThreadId,\n\n  'SUPPORTING ATTACHMENTS CURRENTLY STORED: ' +\n    threadAttachmentCount,\n\n  'SUPPORTING ATTACHMENT NAMES: ' +\n    (threadAttachmentNames || 'None'),\n\n  'RECENT CONVERSATION HISTORY:\\n' +\n    conversationHistory,\n\n  'QUOTED MESSAGE CONTEXT:\\n' +\n    quotedMessage,\n\n  'CURRENT CUSTOMER MESSAGE:\\n' +\n    (\n      String(input.message_text || '').trim() ||\n      '[Attachment or non-text message]'\n    ),\n\n  'Do not request identity or phone verification again.'\n].join('\\n\\n');\n\n\n// ==================================================\n// Current-message media\n// ==================================================\n\nconst currentMedia =\n  input.current_media &&\n  input.current_media.available === true &&\n  input.current_media.data_url\n    ? input.current_media\n    : null;\n\nlet userContent;\n\nif (currentMedia) {\n  userContent = [\n    {\n      type: 'text',\n      text:\n        customerContext +\n        '\\n\\nThe current WhatsApp message includes an attachment. ' +\n        'Inspect it as supporting evidence for the Helpdesk request.'\n    },\n    {\n      type: 'image_url',\n      image_url: {\n        url: currentMedia.data_url,\n        detail: 'high'\n      }\n    }\n  ];\n} else {\n  userContent = customerContext;\n}\n\n\n// ==================================================\n// OpenClaw request\n// ==================================================\n\nreturn [\n  {\n    json: {\n      model: 'openclaw/alpine',\n\n      user: input.session_id,\n\n      messages: [\n        {\n          role: 'system',\n          content: systemInstructions\n        },\n        {\n          role: 'user',\n          content: userContent\n        }\n      ],\n\n      stream: false\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3136,
+        -2784
+      ],
+      "id": "2f5423ca-d55a-410d-976b-d352dd627771",
+      "name": "Prepare OpenClaw Body"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "546f7b5f-f5fe-451d-99f2-58fd3fe10a06",
+              "leftValue": "={{\n  Boolean($json.messages?.[0]?.id) &&\n  Boolean($json.messages?.[0]?.type) &&\n  Boolean(\n    $json.messages?.[0]?.from ||\n    $json.messages?.[0]?.from_user_id\n  ) &&\n  Boolean(\n    $json.contacts?.[0]?.wa_id ||\n    $json.contacts?.[0]?.profile?.username ||\n    $json.contacts?.[0]?.user_id\n  )\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        -2688
+      ],
+      "id": "89028d5e-3532-47a0-8abb-89f0e0a78128",
+      "name": "Is Actual Incoming Message?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e5f89d59-e172-444d-9c30-433d543446ab",
+              "leftValue": "={{\n  Boolean(\n    $('Get Created Ticket').item.json\n      .mattermost_channel_id?.trim()\n  )\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4896,
+        -2864
+      ],
+      "id": "69aae454-f9aa-4120-975a-1e628d844041",
+      "name": "Needs Mattermost Post?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mattermost.example.com/api/v4/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_MATTERMOST_BOT_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    channel_id:\n      $('Get Created Ticket').item.json.mattermost_channel_id,\n\n    file_ids:\n      Array.isArray($json.file_ids)\n        ? $json.file_ids\n        : [],\n\n    message:\n      \"### 🎫 New Helpdesk Ticket — \" +\n      $('Get Created Ticket').item.json.ticket_number +\n      \"\\n\\n\" +\n\n      \"**Subject:** \" +\n      (\n        $('Get Created Ticket').item.json.subject ||\n        \"—\"\n      ) +\n      \"\\n\" +\n\n      \"**Customer:** \" +\n      (\n        $('Get Created Ticket').item.json.customer?.name ||\n        \"—\"\n      ) +\n      \"\\n\" +\n\n      \"**Contact:** \" +\n      (\n        $('Get Created Ticket').item.json.customer_contact?.name ||\n        \"—\"\n      ) +\n      \"\\n\" +\n\n      \"**Project:** \" +\n      (\n        $('Get Created Ticket').item.json.project?.project_code ||\n        $('Get Created Ticket').item.json.project?.name ||\n        \"—\"\n      ) +\n      \"\\n\" +\n\n      \"**Severity:** \" +\n      (\n        $('Parse OpenClaw Response').item.json.ticket?.severity ||\n        \"Medium\"\n      ) +\n      \"\\n\" +\n\n      \"**Status:** \" +\n      (\n        $('Get Created Ticket').item.json.ticket_status ||\n        \"open\"\n      ) +\n      \"\\n\" +\n\n      \"**Source:** WhatsApp\\n\\n\" +\n\n      \"**Description**\\n\" +\n      String(\n        $('Get Created Ticket').item.json.description ||\n        \"—\"\n      )\n        .replace(/<[^>]*>/g, \"\")\n        .trim() +\n      \"\\n\\n\" +\n\n      (\n        Array.isArray($json.file_ids) &&\n        $json.file_ids.length > 0\n          ? \"**Supporting attachments:** \" +\n            $json.file_ids.length +\n            \" file(s) attached\\n\\n\"\n          : \"\"\n      ) +\n\n      \"[Open ticket in WordPress](\" +\n      (\n        $('Get Created Ticket').item.json.edit_url ||\n        \"https://helpdesk.example.com/wp-admin/post.php?post=\" +\n        $('Get Created Ticket').item.json.ticket_id +\n        \"&action=edit\"\n      ) +\n      \")\"\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5648,
+        -3040
+      ],
+      "id": "a59ac84b-0045-4fea-96ae-7bc0c716f252",
+      "name": "Post Ticket to Mattermost"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://helpdesk.example.com/wp-json/breezlab-helpdesk/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "channel",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.channel }}"
+            },
+            {
+              "name": "source_identifier",
+              "value": "={{ $('Validate Support Contact').item.json.identifier || $('Normalize WhatsApp Message').item.json.sender_phone }}"
+            },
+            {
+              "name": "source_name",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.sender_name }}"
+            },
+            {
+              "name": "message_source",
+              "value": "customer"
+            },
+            {
+              "name": "message_text",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.message_text || '' }}"
+            },
+            {
+              "name": "external_message_id",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.message_id }}"
+            },
+            {
+              "name": "message_datetime",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.message_timestamp }}"
+            },
+            {
+              "name": "wordpress_user_id",
+              "value": "={{ $('Validate Support Contact').item.json.contact_user_id }}"
+            },
+            {
+              "name": "raw_payload",
+              "value": "={{\n  JSON.stringify(\n    $('Normalize WhatsApp Message').item.json.raw_payload || {}\n  )\n}}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2096,
+        -2768
+      ],
+      "id": "e185cdf4-db24-4917-91f2-d555e4cbc657",
+      "name": "Store Incoming Message",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Helpdesk API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://helpdesk.example.com/wp-json/breezlab-helpdesk/v1/message-context",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "channel",
+              "value": "whatsapp"
+            },
+            {
+              "name": "source_identifier",
+              "value": "={{ $('Validate Support Contact').item.json.identifier || $('Normalize WhatsApp Message').item.json.sender_phone }}"
+            },
+            {
+              "name": "quoted_external_message_id",
+              "value": "`{{ $('Normalize WhatsApp Message').item.json.quoted_message_id"
+            },
+            {
+              "name": "history_limit",
+              "value": "20"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2432,
+        -2768
+      ],
+      "id": "1604b50b-80ed-4ef8-b30d-37d4ac15e683",
+      "name": "Get Message Context",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Helpdesk API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1968,
+        -2368
+      ],
+      "id": "d086ea78-43f5-48f2-8620-b73133a86306",
+      "name": "Merge Customer and Message Context"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "81708616-73ab-43c5-800a-01479c6be32b",
+              "leftValue": "={{ $('Normalize WhatsApp Message').item.json.has_media === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        -2784
+      ],
+      "id": "51f346bd-cfac-4f9f-ab8a-625b4abced8c",
+      "name": "Has Incoming Media?"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $('Normalize WhatsApp Message').item.json.media_id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        -2992
+      ],
+      "id": "e949621a-ede1-4b78-9f4f-080ff88ab1fb",
+      "name": "Download Incoming Media",
+      "credentials": {
+        "whatsAppApi": {
+          "name": "WhatsApp - Eudora"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1568,
+        -2992
+      ],
+      "id": "3b359ca9-3549-453d-9e70-cd610d5aca5a",
+      "name": "Fetch Incoming Media File",
+      "credentials": {
+        "whatsAppApi": {
+          "name": "WhatsApp - Eudora"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://helpdesk.example.com/wp-json/breezlab-helpdesk/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "channel",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.channel }}"
+            },
+            {
+              "name": "source_identifier",
+              "value": "={{ $('Validate Support Contact').item.json.identifier || $('Normalize WhatsApp Message').item.json.sender_phone }}"
+            },
+            {
+              "name": "source_name",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.sender_name }}"
+            },
+            {
+              "name": "message_source",
+              "value": "customer"
+            },
+            {
+              "name": "message_text",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.message_text || '' }}"
+            },
+            {
+              "name": "external_message_id",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.message_id }}"
+            },
+            {
+              "name": "message_datetime",
+              "value": "={{ $('Normalize WhatsApp Message').item.json.message_timestamp }}"
+            },
+            {
+              "name": "wordpress_user_id",
+              "value": "={{ $('Validate Support Contact').item.json.contact_user_id }}"
+            },
+            {
+              "name": "raw_payload",
+              "value": "={{\n  JSON.stringify(\n    $('Normalize WhatsApp Message').item.json.raw_payload || {}\n  )\n}}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "files[]",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2016,
+        -2992
+      ],
+      "id": "b1920d37-ebae-4237-85a6-26f3caa95691",
+      "name": "Store Incoming Media",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Helpdesk API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nfor (let index = 0; index < items.length; index++) {\n  const item = items[index];\n\n  if (!item.binary || !item.binary.data) {\n    throw new Error(\n      'Expected downloaded media in binary property \"data\".'\n    );\n  }\n\n  const buffer =\n    await this.helpers.getBinaryDataBuffer(index, 'data');\n\n  const mimeType =\n    item.binary.data.mimeType ||\n    $('Normalize WhatsApp Message').item.json\n      .media_mime_type ||\n    'application/octet-stream';\n\n  const fileName =\n    $('Normalize WhatsApp Message').item.json\n      .media_filename ||\n    item.binary.data.fileName ||\n    'whatsapp-media';\n\n  item.json.current_media = {\n    available: true,\n    mime_type: mimeType,\n    file_name: fileName,\n    size: buffer.length,\n    data_url:\n      'data:' +\n      mimeType +\n      ';base64,' +\n      buffer.toString('base64')\n  };\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        -2992
+      ],
+      "id": "99b32e76-fba6-4254-9737-15c2d07faf6f",
+      "name": "Prepare Media for OpenClaw"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('Build OpenClaw Request').item.json.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('Normalize WhatsApp Message').item.json.sender_phone }}",
+        "textBody": "={{\n  $('Parse OpenClaw Response').item.json.status === 'completed' &&\n  $('Parse OpenClaw Response').item.json.ticket?.created === true\n    ? 'Your support ticket has been created successfully.\\n\\n' +\n      'Ticket number: *' +\n      $('Parse OpenClaw Response').item.json.ticket.ticket_number +\n      '*\\n\\n' +\n      'Our support team has been notified and will follow up with you.'\n    : $('Parse OpenClaw Response').item.json.reply\n}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        6240,
+        -2848
+      ],
+      "id": "aff7debd-6a03-4e8e-94d0-37c85cdad1ab",
+      "name": "Send Confirmation",
+      "credentials": {
+        "whatsAppApi": {
+          "name": "WhatsApp - Eudora"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://helpdesk.example.com/wp-json/breezlab-helpdesk/v1/tickets/' + encodeURIComponent($json.ticket.ticket_number) + '?include_replies=0' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        4032,
+        -2880
+      ],
+      "id": "c93760f7-c404-4ed0-ad89-8ef71d71e750",
+      "name": "Get Created Ticket",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Helpdesk API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3df1b834-f8d8-42e8-986b-22da90b6c6d3",
+              "leftValue": "={{\n  (\n    $('Get Message Context').item.json.recent_messages || []\n  ).some(message =>\n    Array.isArray(message.attachments) &&\n    message.attachments.length > 0\n  )\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4272,
+        -2880
+      ],
+      "id": "26c6e5b9-fa5c-4ac0-8b72-0afc4e8b12df",
+      "name": "Thread Has Attachments?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{\n  'https://helpdesk.example.com/wp-json/breezlab-helpdesk/v1/tickets/' +\n  encodeURIComponent($json.ticket_number) +\n  '/attachments/import-thread'\n}}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "thread_internal_id",
+              "value": "={{ $('Get Message Context').item.json.thread.internal_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        4608,
+        -3280
+      ],
+      "id": "1d918c0c-86df-4c4a-b690-ee2f7feb2905",
+      "name": "Import Thread Attachments to Ticket",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Helpdesk API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{\n  'https://helpdesk.example.com/wp-json/breezlab-helpdesk/v1/message-threads/' +\n  encodeURIComponent(\n    $('Get Message Context').item.json.thread.internal_id\n  ) +\n  '/close'\n}}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "ticket_number",
+              "value": "={{ $('Parse OpenClaw Response').item.json.ticket.ticket_number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        6496,
+        -2848
+      ],
+      "id": "9fd7814f-5eaf-4712-a0b6-f68d50460bfb",
+      "name": "Close Helpdesk Conversation Thread",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Helpdesk API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "attachments",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        5424,
+        -3296
+      ],
+      "id": "3ad30028-9974-4457-9a11-50036cdf699e",
+      "name": "Split Attachments"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.attachments.download_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5648,
+        -3296
+      ],
+      "id": "068039fd-d925-41d3-94e0-3c45c3c0ac6d",
+      "name": "Download Ticket Attachment",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Helpdesk API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mattermost.example.com/api/v4/files",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_MATTERMOST_BOT_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "channel_id",
+              "value": "={{ $('Get Created Ticket').item.json.mattermost_channel_id }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5840,
+        -3296
+      ],
+      "id": "3a095d7d-e0aa-4533-b573-b2564f4d0710",
+      "name": "Upload Attachment to Mattermost"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fileIds = $input.all()\n  .flatMap(item =>\n    Array.isArray(item.json.file_infos)\n      ? item.json.file_infos\n      : []\n  )\n  .map(file => file.id)\n  .filter(Boolean);\n\nreturn [\n  {\n    json: {\n      file_ids: fileIds,\n      files_uploaded: fileIds.length\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6064,
+        -3296
+      ],
+      "id": "ae63a8ed-00b8-4749-a429-b682ca56c273",
+      "name": "Collect Mattermost File IDs"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{\n  'https://helpdesk.example.com/wp-json/breezlab-helpdesk/v1/tickets/' +\n  encodeURIComponent(\n    $('Get Created Ticket').item.json.ticket_number\n  )\n}}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    mattermost_thread_id:\n      $('Post Ticket to Mattermost').item.json.id\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5872,
+        -3040
+      ],
+      "id": "37e3e703-b1d9-4fa1-862f-4d87a666abb4",
+      "name": "Save Mattermost Thread ID",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Helpdesk API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b4e6d9bf-ca6e-41b5-8f0f-b757c79057de",
+              "leftValue": "={{\n  (\n    $('Get Message Context').item.json.recent_messages || []\n  ).some(message =>\n    Array.isArray(message.attachments) &&\n    message.attachments.length > 0\n  )\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5152,
+        -3280
+      ],
+      "id": "a66b1140-7d0c-4df2-92dc-9e2b0a5b3992",
+      "name": "Has Attachments for Mattermost?"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{   $json.status === 'completed' &&   $json.action === 'new_ticket' &&   $json.ticket?.created === true }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "2e58fe1b-62ae-47d4-9c3f-9f73675c6910"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "New Ticket"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ad47d3b6-2cc6-48ba-8267-3ab5f1a5cb36",
+                    "leftValue": "={{   $json.status === 'completed' &&   $json.action === 'existing_ticket_update' &&   $json.ticket?.updated === true &&   !!$json.ticket?.ticket_number }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Existing Ticket Update"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        3712,
+        -2800
+      ],
+      "id": "52cd79e3-a885-4625-a45a-e998533a8722",
+      "name": "Route OpenClaw Result"
+    },
+    {
+      "parameters": {
+        "url": "={{\n  'https://helpdesk.example.com/wp-json/breezlab-helpdesk/v1/tickets/' +\n  encodeURIComponent(\n    $('Parse OpenClaw Response').item.json.ticket.ticket_number\n  )\n}}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        4048,
+        -2544
+      ],
+      "id": "a5a5775e-7d37-4b3f-9ddb-2c14c066938c",
+      "name": "Get Updated Ticket",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Helpdesk API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f5428487-dfb1-45b5-a045-0d2dde65f8cc",
+              "leftValue": "={{   (     $('Get Message Context').item.json.recent_messages || []   ).some(message =>     Array.isArray(message.attachments) &&     message.attachments.length > 0   ) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4320,
+        -2544
+      ],
+      "id": "a3c73fed-bc6b-48a0-b519-f47f31ade6c2",
+      "name": "Update Has Attachments?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{\n  'https://helpdesk.example.com/wp-json/breezlab-helpdesk/v1/tickets/' +\n  encodeURIComponent(\n    $('Get Updated Ticket').item.json.ticket_number\n  ) +\n  '/attachments/import-thread'\n}}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "thread_internal_id",
+              "value": "={{ $('Get Message Context').item.json.thread.internal_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        4608,
+        -2704
+      ],
+      "id": "3c2fb148-22aa-45ae-8046-0089351d6374",
+      "name": "Link Update Attachments to Ticket",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Helpdesk API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "attachments",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        4896,
+        -2704
+      ],
+      "id": "118cdac6-81e5-42e0-83d8-f4116cf4ab12",
+      "name": "Split Update Attachments"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.attachments.download_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5120,
+        -2704
+      ],
+      "id": "b39f422c-b7a2-4849-b4cc-5a057bc75c82",
+      "name": "Download Update Attachment",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Helpdesk API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mattermost.example.com/api/v4/files",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_MATTERMOST_BOT_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "channel_id",
+              "value": "={{ $('Get Updated Ticket').item.json.mattermost_channel_id }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5344,
+        -2704
+      ],
+      "id": "05ba36ac-bab3-40ef-a1f3-1203cd961743",
+      "name": "Upload Update Attachment to Mattermost"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fileIds = $input.all()\n  .flatMap(item =>\n    Array.isArray(item.json.file_infos)\n      ? item.json.file_infos\n      : []\n  )\n  .map(file => file.id)\n  .filter(Boolean);\n\nreturn [\n  {\n    json: {\n      file_ids: fileIds,\n      files_uploaded: fileIds.length\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5568,
+        -2704
+      ],
+      "id": "f77007f9-641b-48d8-9ffb-a3ea80789136",
+      "name": "Collect Update Mattermost File IDs"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mattermost.example.com/api/v4/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_MATTERMOST_BOT_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    channel_id:\n      $('Get Updated Ticket').item.json.mattermost_channel_id,\n\n    root_id:\n      $('Get Updated Ticket').item.json.mattermost_thread_id,\n\n    file_ids:\n      Array.isArray($json.file_ids)\n        ? $json.file_ids\n        : [],\n\n    message:\n      \"### 💬 Customer Update via WhatsApp\\n\\n\" +\n\n      \"**Ticket:** \" +\n      $('Get Updated Ticket').item.json.ticket_number +\n      \"\\n\" +\n\n      \"**Subject:** \" +\n      (\n        $('Get Updated Ticket').item.json.subject ||\n        \"—\"\n      ) +\n      \"\\n\" +\n\n      \"**Customer:** \" +\n      (\n        $('Get Updated Ticket').item.json.customer?.name ||\n        \"—\"\n      ) +\n      \"\\n\" +\n\n      \"**Contact:** \" +\n      (\n        $('Get Updated Ticket').item.json.customer_contact?.name ||\n        \"—\"\n      ) +\n      \"\\n\\n\" +\n\n      \"**Customer update**\\n\" +\n      (\n        $('Parse OpenClaw Response').item.json.ticket?.description ||\n        $('Parse OpenClaw Response').item.json.reply ||\n        \"The customer provided a follow-up update through WhatsApp.\"\n      ) +\n\n      (\n        Array.isArray($json.file_ids) &&\n        $json.file_ids.length > 0\n          ? \"\\n\\n**Supporting attachments:** \" +\n            $json.file_ids.length +\n            \" file(s) attached\"\n          : \"\"\n      )\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5872,
+        -2480
+      ],
+      "id": "beaed111-f128-46fc-8c02-4ee66ea7421d",
+      "name": "Post Update to Mattermost"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Is Actual Incoming Message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize WhatsApp Message": {
+      "main": [
+        [
+          {
+            "node": "Validate Support Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Support Contact": {
+      "main": [
+        [
+          {
+            "node": "Is Authorized Contact?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Authorized Contact?": {
+      "main": [
+        [
+          {
+            "node": "Has Incoming Media?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Customer and Message Context",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Send Unregistered Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build OpenClaw Request": {
+      "main": [
+        [
+          {
+            "node": "Prepare OpenClaw Body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask OpenClaw": {
+      "main": [
+        [
+          {
+            "node": "Parse OpenClaw Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse OpenClaw Response": {
+      "main": [
+        [
+          {
+            "node": "Route OpenClaw Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message": {
+      "main": [
+        []
+      ]
+    },
+    "Prepare OpenClaw Body": {
+      "main": [
+        [
+          {
+            "node": "Ask OpenClaw",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Actual Incoming Message?": {
+      "main": [
+        [
+          {
+            "node": "Normalize WhatsApp Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Mattermost Post?": {
+      "main": [
+        [
+          {
+            "node": "Has Attachments for Mattermost?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Incoming Message": {
+      "main": [
+        [
+          {
+            "node": "Get Message Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Message Context": {
+      "main": [
+        [
+          {
+            "node": "Merge Customer and Message Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Customer and Message Context": {
+      "main": [
+        [
+          {
+            "node": "Build OpenClaw Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Incoming Media?": {
+      "main": [
+        [
+          {
+            "node": "Download Incoming Media",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Store Incoming Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Incoming Media": {
+      "main": [
+        [
+          {
+            "node": "Fetch Incoming Media File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Incoming Media File": {
+      "main": [
+        [
+          {
+            "node": "Prepare Media for OpenClaw",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Incoming Media": {
+      "main": [
+        [
+          {
+            "node": "Get Message Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Media for OpenClaw": {
+      "main": [
+        [
+          {
+            "node": "Store Incoming Media",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Ticket to Mattermost": {
+      "main": [
+        [
+          {
+            "node": "Save Mattermost Thread ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Created Ticket": {
+      "main": [
+        [
+          {
+            "node": "Thread Has Attachments?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Thread Has Attachments?": {
+      "main": [
+        [
+          {
+            "node": "Import Thread Attachments to Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Needs Mattermost Post?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Import Thread Attachments to Ticket": {
+      "main": [
+        [
+          {
+            "node": "Needs Mattermost Post?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Confirmation": {
+      "main": [
+        [
+          {
+            "node": "Close Helpdesk Conversation Thread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Attachments": {
+      "main": [
+        [
+          {
+            "node": "Download Ticket Attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Ticket Attachment": {
+      "main": [
+        [
+          {
+            "node": "Upload Attachment to Mattermost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Attachment to Mattermost": {
+      "main": [
+        [
+          {
+            "node": "Collect Mattermost File IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Mattermost File IDs": {
+      "main": [
+        [
+          {
+            "node": "Post Ticket to Mattermost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Mattermost Thread ID": {
+      "main": [
+        [
+          {
+            "node": "Send Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Attachments for Mattermost?": {
+      "main": [
+        [
+          {
+            "node": "Split Attachments",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Ticket to Mattermost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route OpenClaw Result": {
+      "main": [
+        [
+          {
+            "node": "Get Created Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Updated Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Updated Ticket": {
+      "main": [
+        [
+          {
+            "node": "Update Has Attachments?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Has Attachments?": {
+      "main": [
+        [
+          {
+            "node": "Link Update Attachments to Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Update to Mattermost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link Update Attachments to Ticket": {
+      "main": [
+        [
+          {
+            "node": "Split Update Attachments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Update Attachments": {
+      "main": [
+        [
+          {
+            "node": "Download Update Attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Update Attachment": {
+      "main": [
+        [
+          {
+            "node": "Upload Update Attachment to Mattermost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Update Attachment to Mattermost": {
+      "main": [
+        [
+          {
+            "node": "Collect Update Mattermost File IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Update Mattermost File IDs": {
+      "main": [
+        [
+          {
+            "node": "Post Update to Mattermost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Update to Mattermost": {
+      "main": [
+        [
+          {
+            "node": "Send Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": []
+}

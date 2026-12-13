@@ -1,0 +1,2 @@
+# OpenClaw
+Copy the workspace instruction files and custom plugin into your own workspace. See the plugin README for build and validation commands. The reference configuration is not a complete deployable config: merge it with your own gateway, model provider, Mattermost account and plugin settings. Supply environment variables from .env.example through your deployment's secret mechanism. Review sandbox and name matching settings before exposing the agent.

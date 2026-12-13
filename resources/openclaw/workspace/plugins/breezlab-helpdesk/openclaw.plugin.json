@@ -1,0 +1,27 @@
+{
+  "id": "breezlab-helpdesk",
+  "name": "Breezlab Helpdesk",
+  "description": "Read verified Helpdesk data and create controlled support tickets.",
+  "version": "0.1.0",
+  "configSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "activation": {
+    "onStartup": true
+  },
+  "contracts": {
+    "tools": [
+      "helpdesk_lookup_user",
+      "helpdesk_list_projects",
+      "helpdesk_get_ticket",
+      "helpdesk_create_ticket",
+      "helpdesk_add_reply",
+      "helpdesk_set_mattermost_thread",
+      "helpdesk_update_ticket",
+      "helpdesk_upload_ticket_attachments",
+      "helpdesk_upload_reply_attachments"
+    ]
+  }
+}
